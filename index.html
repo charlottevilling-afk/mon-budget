@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Mon Budget">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Mon Budget</title>
+<style>
+:root{--bg:#111;--panel:#1b1b1b;--panel2:#242424;--gold:#d6b66f;--gold2:#a78649;--cream:#f3ead9;--muted:#b9ae9a;--line:#4c4029;--red:#e58d80;--green:#8ac7a7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--cream);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{padding:calc(18px + env(safe-area-inset-top)) 18px 16px;background:linear-gradient(145deg,#191919,#111);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;justify-content:space-between}.brand small{color:var(--gold);letter-spacing:2px;font-size:10px;font-weight:700}.brand h1{font-family:Georgia,serif;font-size:23px;letter-spacing:2px;margin:3px 0 0}.monogram{border:1px solid var(--gold2);color:var(--gold);border-radius:12px;padding:9px;font-size:20px}
+main{max-width:680px;margin:auto;padding:16px}.monthline{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;margin:4px 0 14px}
+h2{font:22px Georgia,serif;margin:5px 0 14px;color:var(--cream)}h3{font-size:14px;letter-spacing:.5px;color:var(--gold);margin:0 0 12px}
+.card{background:var(--panel);border:1px solid #342d20;border-radius:17px;padding:16px;margin-bottom:14px;box-shadow:0 8px 24px #0003}
+.hero{background:linear-gradient(145deg,#29251e,#191919);border-color:#66522f}.eyebrow{font-size:10px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
+.big{font:30px Georgia,serif;color:var(--gold);margin:7px 0}.muted{color:var(--muted);font-size:12px}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#24221e;border-radius:12px;padding:12px}.stat b{display:block;font:19px Georgia,serif;margin-top:5px}
+button,input,select{font:inherit}button{border:0;border-radius:12px;background:var(--gold);color:#17130c;font-weight:700;padding:12px 15px;cursor:pointer}button.secondary{background:#302a20;color:var(--gold);border:1px solid var(--gold2)}button.danger{background:#402622;color:#ffc2b8;border:1px solid #75443b}button.small{padding:7px 10px;font-size:12px}
+input,select{width:100%;background:#111;border:1px solid #51432b;color:var(--cream);border-radius:10px;padding:12px;outline:none}label{display:block;color:var(--muted);font-size:12px;margin:10px 0 6px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.full{grid-column:1/-1}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:8;display:flex;justify-content:space-around;background:#191919;border-top:1px solid var(--line);padding:9px 5px calc(9px + env(safe-area-inset-bottom))}
+nav button{background:transparent;color:var(--muted);padding:7px 10px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px}nav button.active{color:var(--gold)}nav span{font-size:19px}
+.progress{height:9px;background:#39352e;border-radius:99px;overflow:hidden;margin:9px 0}.bar{height:100%;background:linear-gradient(90deg,#98743b,#e0c47e);border-radius:99px}
+.envelope{padding:12px 0;border-bottom:1px solid #373027}.envelope:last-child{border:0}.envname{font-weight:600}.amount{color:var(--gold);font-weight:700}.tx{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #373027}.tx:last-child{border:0}.dot{width:36px;height:36px;border-radius:11px;background:#302a20;display:grid;place-items:center;color:var(--gold);font-size:17px}.txinfo{flex:1;min-width:0}.txinfo strong{display:block;font-size:14px}.txinfo small{color:var(--muted);font-size:11px}.txamount{font-weight:700;white-space:nowrap}.hidden{display:none!important}.empty{text-align:center;color:var(--muted);padding:22px 8px;font-size:13px}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:5px 9px;color:var(--muted);font-size:11px}.goldtext{color:var(--gold)}.notice{font-size:11px;color:var(--muted);line-height:1.5}
+canvas{width:100%;max-height:230px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+@media(min-width:600px){main{padding:24px}.big{font-size:36px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div><small>PERSONAL FINANCE</small><h1>MON BUDGET.</h1></div><div class="monogram">M</div></div></header>
+<main>
+<div class="monthline"><span id="monthLabel"></span><span class="pill">LOCAL · PRIVÉ</span></div>
+
+<section id="home">
+ <div class="card hero">
+  <div class="eyebrow">Dépenses enregistrées ce mois</div><div class="big" id="monthSpent">0,00 €</div>
+  <div class="row"><span class="muted">Budget réparti</span><strong id="budgetTotal" class="goldtext">0,00 €</strong></div>
+  <div class="progress"><div class="bar" id="overallBar" style="width:0%"></div></div>
+  <div class="row"><span class="muted">Reste dans les enveloppes</span><strong id="remaining" class="goldtext">0,00 €</strong></div>
+ </div>
+ <div class="grid">
+  <div class="stat"><span class="muted">Revenu du mois</span><b id="incomeStat">0,00 €</b></div>
+  <div class="stat"><span class="muted">Épargne prévue</span><b id="savingsStat">0,00 €</b></div>
+ </div>
+ <div class="card" style="margin-top:14px"><div class="row"><h3>MES ENVELOPPES</h3><button class="small secondary" onclick="show('budget')">Modifier</button></div><div id="homeEnvelopes"></div></div>
+ <div class="card"><div class="row"><h3>DERNIÈRES OPÉRATIONS</h3><button class="small secondary" onclick="show('transactions')">Tout voir</button></div><div id="recentTx"></div></div>
+</section>
+
+<section id="budget" class="hidden">
+ <h2>Répartition du mois</h2>
+ <div class="card">
+  <label>Revenu net mensuel (€)</label><input id="income" type="number" min="0" step=".01" placeholder="1850">
+  <p class="notice">Répartis ton revenu entre les enveloppes ci-dessous. Le total des enveloppes ne devrait pas dépasser ton revenu.</p>
+  <div id="budgetFields"></div>
+  <div class="row" style="margin:15px 0"><span class="muted">Total réparti</span><strong class="goldtext" id="allocated">0,00 €</strong></div>
+  <div class="row"><span class="muted">Non affecté</span><strong id="unallocated">0,00 €</strong></div>
+  <button style="width:100%;margin-top:15px" onclick="saveBudget()">Enregistrer la répartition</button>
+ </div>
+ <div class="card"><h3>COMPTES SUIVIS</h3><label>Nom du compte 1</label><input id="account1"><label>Nom du compte 2</label><input id="account2"><button class="secondary" style="margin-top:12px;width:100%" onclick="saveAccounts()">Enregistrer les comptes</button></div>
+</section>
+
+<section id="transactions" class="hidden">
+ <h2>Mes dépenses</h2>
+ <div class="card">
+  <h3>AJOUTER UNE OPÉRATION</h3>
+  <div class="formgrid">
+   <div><label>Montant (€)</label><input id="txAmount" type="number" min=".01" step=".01" placeholder="25,50"></div>
+   <div><label>Date</label><input id="txDate" type="date"></div>
+   <div><label>Catégorie</label><select id="txCategory"></select></div>
+   <div><label>Compte</label><select id="txAccount"></select></div>
+   <div class="full"><label>Note (facultative)</label><input id="txNote" placeholder="Ex. Courses du dimanche"></div>
+  </div>
+  <button style="width:100%;margin-top:14px" onclick="addTx()">+ Enregistrer la dépense</button>
+ </div>
+ <div class="card"><div class="row"><h3>HISTORIQUE</h3><select id="txFilter" style="width:auto;max-width:160px" onchange="renderTx()"> <option value="all">Tous les comptes</option></select></div><div id="txList"></div></div>
+</section>
+
+<section id="stats" class="hidden">
+ <h2>Statistiques</h2>
+ <div class="grid">
+  <div class="stat"><span class="muted">Dépenses ce mois</span><b id="statsSpent">0 €</b></div>
+  <div class="stat"><span class="muted">Opérations</span><b id="statsCount">0</b></div>
+ </div>
+ <div class="card" style="margin-top:14px"><h3>RÉPARTITION PAR CATÉGORIE</h3><canvas id="chart" width="600" height="250"></canvas><div id="categoryLegend"></div></div>
+ <div class="card"><h3>ÉVOLUTION DES DÉPENSES</h3><div id="monthlyHistory" class="notice">Tes dépenses mensuelles apparaîtront ici au fil du temps.</div></div>
+</section>
+
+<section id="savings" class="hidden">
+ <h2>Mon épargne</h2>
+ <div class="card hero"><div class="eyebrow">Objectif d'épargne</div><div class="big" id="savedAmount">0,00 €</div><div class="progress"><div class="bar" id="savingBar"></div></div><div class="row"><span class="muted">Objectif</span><strong id="savingGoalLabel" class="goldtext">0 €</strong></div></div>
+ <div class="card"><label>Épargne actuelle (€)</label><input id="savedInput" type="number" min="0" step=".01"><label>Objectif (€)</label><input id="goalInput" type="number" min="0" step=".01"><button style="width:100%;margin-top:14px" onclick="saveSavings()">Enregistrer mon épargne</button></div>
+ <p class="notice">Les montants d'épargne sont déclaratifs. Ils ne sont pas transférés automatiquement entre tes comptes.</p>
+</section>
+
+<section id="settings" class="hidden">
+ <h2>Paramètres & sauvegarde</h2>
+ <div class="card"><h3>MES DONNÉES</h3><p class="notice">Les informations restent dans le stockage local de ce navigateur sur cet iPhone. Elles ne sont pas synchronisées avec une banque ni avec un autre appareil.</p><div class="actions"><button onclick="exportData()">Exporter une sauvegarde</button><button class="secondary" onclick="document.getElementById('importFile').click()">Importer une sauvegarde</button><input id="importFile" type="file" accept="application/json" class="hidden" onchange="importData(event)"></div></div>
+ <div class="card"><h3>GESTION DES DONNÉES</h3><p class="notice">Avant de changer de téléphone ou d'effacer les données de Safari, exporte une sauvegarde.</p><button class="danger" onclick="resetData()">Réinitialiser toutes les données</button></div>
+ <div class="card"><h3>À PROPOS</h3><p class="notice">Mon Budget · Version 1.0<br>Application personnelle de suivi budgétaire. Les calculs sont indicatifs et reposent sur les opérations saisies manuellement.</p></div>
+</section>
+</main>
+<nav>
+<button class="active" data-page="home" onclick="show('home')"><span>⌂</span>Accueil</button>
+<button data-page="transactions" onclick="show('transactions')"><span>＋</span>Dépenses</button>
+<button data-page="budget" onclick="show('budget')"><span>◫</span>Budget</button>
+<button data-page="stats" onclick="show('stats')"><span>◔</span>Stats</button>
+<button data-page="savings" onclick="show('savings')"><span>◇</span>Épargne</button>
+<button data-page="settings" onclick="show('settings')"><span>⚙</span>Plus</button>
+</nav>
+<script>
+const KEY='monBudgetV1';
+const cats=['Logement','Charges fixes','Courses','Transport','Restaurants & sorties','Shopping','Santé & divers','Épargne'];
+const icons={'Logement':'⌂','Charges fixes':'▤','Courses':'▧','Transport':'⌁','Restaurants & sorties':'✧','Shopping':'◇','Santé & divers':'＋','Épargne':'◈'};
+let data={income:1850,budgets:{'Logement':700,'Charges fixes':0,'Courses':0,'Transport':0,'Restaurants & sorties':0,'Shopping':0,'Santé & divers':0,'Épargne':0},accounts:['Crédit Coopératif','BoursoBank'],tx:[],saved:0,goal:5000};
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x)data={...data,...x,budgets:{...data.budgets,...x.budgets}}}catch(e){}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+const euro=n=>(Number(n)||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+const monthKey=d=>d.slice(0,7);
+function currentMonth(){return new Date().toISOString().slice(0,7)}
+function monthTx(){return data.tx.filter(t=>monthKey(t.date)===currentMonth())}
+function totalBudget(){return Object.values(data.budgets).reduce((a,b)=>a+(Number(b)||0),0)}
+function spent(cat){return monthTx().filter(t=>t.category===cat).reduce((a,t)=>a+t.amount,0)}
+function show(id){document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));render();window.scrollTo(0,0)}
+function renderBudgetFields(){document.getElementById('budgetFields').innerHTML=cats.map(c=>`<label>${c} (€)</label><input type="number" min="0" step=".01" data-budget="${c}" value="${data.budgets[c]||0}">`).join('');document.querySelectorAll('[data-budget]').forEach(i=>i.addEventListener('input',updateAllocation));document.getElementById('income').value=data.income}
+function updateAllocation(){let sum=[...document.querySelectorAll('[data-budget]')].reduce((a,i)=>a+(Number(i.value)||0),0);document.getElementById('allocated').textContent=euro(sum);document.getElementById('unallocated').textContent=euro((Number(document.getElementById('income').value)||0)-sum)}
+function saveBudget(){data.income=Number(document.getElementById('income').value)||0;document.querySelectorAll('[data-budget]').forEach(i=>data.budgets[i.dataset.budget]=Number(i.value)||0);persist();alert('Répartition enregistrée.')}
+function saveAccounts(){data.accounts=[document.getElementById('account1').value.trim()||'Compte 1',document.getElementById('account2').value.trim()||'Compte 2'];persist();alert('Comptes enregistrés.')}
+function populateSelects(){document.getElementById('txCategory').innerHTML=cats.filter(c=>c!=='Épargne').map(c=>`<option>${c}</option>`).join('');document.getElementById('txAccount').innerHTML=data.accounts.map(a=>`<option>${escapeHtml(a)}</option>`).join('');document.getElementById('txFilter').innerHTML='<option value="all">Tous les comptes</option>'+data.accounts.map(a=>`<option>${escapeHtml(a)}</option>`).join('')}
+function addTx(){let amount=Number(document.getElementById('txAmount').value),date=document.getElementById('txDate').value;if(!(amount>0)||!date){alert('Indique un montant et une date.');return}data.tx.unshift({id:Date.now(),amount,date,category:document.getElementById('txCategory').value,account:document.getElementById('txAccount').value,note:document.getElementById('txNote').value.trim()});document.getElementById('txAmount').value='';document.getElementById('txNote').value='';persist();alert('Dépense enregistrée.')}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function txHtml(t){return `<div class="tx"><div class="dot">${icons[t.category]||'€'}</div><div class="txinfo"><strong>${escapeHtml(t.category)}</strong><small>${escapeHtml(t.account)} · ${new Date(t.date+'T12:00:00').toLocaleDateString('fr-FR')}${t.note?' · '+escapeHtml(t.note):''}</small></div><div class="txamount">−${euro(t.amount)}<br><button class="small danger" style="margin-top:5px" onclick="deleteTx(${t.id})">Supprimer</button></div></div>`}
+function deleteTx(id){if(confirm('Supprimer cette opération ?')){data.tx=data.tx.filter(t=>t.id!==id);persist()}}
+function renderTx(){let filter=document.getElementById('txFilter').value;let list=data.tx.filter(t=>filter==='all'||t.account===filter);document.getElementById('txList').innerHTML=list.length?list.map(txHtml).join(''):'<div class="empty">Aucune dépense enregistrée.</div>'}
+function renderEnvelopes(){let html=cats.map(c=>{let b=Number(data.budgets[c])||0,s=spent(c),r=b-s,p=b?Math.min(100,s/b*100):0;return `<div class="envelope"><div class="row"><span class="envname">${icons[c]} &nbsp;${c}</span><span class="amount">${euro(r)} restant</span></div><div class="progress"><div class="bar" style="width:${p}%"></div></div><div class="row muted"><span>${euro(s)} dépensés</span><span>Enveloppe : ${euro(b)}</span></div></div>`}).join('');document.getElementById('homeEnvelopes').innerHTML=html}
+function drawChart(){let canvas=document.getElementById('chart'),ctx=canvas.getContext('2d');ctx.clearRect(0,0,600,250);let vals=cats.filter(c=>c!=='Épargne').map(c=>({c,v:spent(c)})).filter(x=>x.v>0),sum=vals.reduce((a,x)=>a+x.v,0);if(!sum){ctx.fillStyle='#b9ae9a';ctx.font='16px sans-serif';ctx.fillText('Ajoute des dépenses pour voir le graphique',30,120);document.getElementById('categoryLegend').innerHTML='';return}let colors=['#d6b66f','#a78649','#88734e','#e0c47e','#70604a','#b79a61','#8b795a'];let start=-Math.PI/2;vals.forEach((x,i)=>{let end=start+x.v/sum*Math.PI*2;ctx.beginPath();ctx.moveTo(300,120);ctx.arc(300,120,95,start,end);ctx.closePath();ctx.fillStyle=colors[i%colors.length];ctx.fill();start=end});ctx.fillStyle='#f3ead9';ctx.font='bold 20px Georgia';ctx.textAlign='center';ctx.fillText(euro(sum),300,125);document.getElementById('categoryLegend').innerHTML=vals.map((x,i)=>`<div class="row" style="padding:5px 0"><span>${x.c}</span><strong class="goldtext">${euro(x.v)}</strong></div>`).join('')}
+function render(){document.getElementById('monthLabel').textContent=new Date().toLocaleDateString('fr-FR',{month:'long',year:'numeric'}).toUpperCase();let m=monthTx(),sum=m.reduce((a,t)=>a+t.amount,0),b=totalBudget(),left=b-sum;document.getElementById('monthSpent').textContent=euro(sum);document.getElementById('budgetTotal').textContent=euro(b);document.getElementById('remaining').textContent=euro(left);document.getElementById('remaining').style.color=left<0?'var(--red)':'var(--gold)';document.getElementById('overallBar').style.width=(b?Math.min(100,sum/b*100):0)+'%';document.getElementById('incomeStat').textContent=euro(data.income);document.getElementById('savingsStat').textContent=euro(data.budgets['Épargne']||0);renderEnvelopes();document.getElementById('recentTx').innerHTML=m.length?m.slice(0,3).map(txHtml).join(''):'<div class="empty">Tes dernières opérations apparaîtront ici.</div>';document.getElementById('statsSpent').textContent=euro(sum);document.getElementById('statsCount').textContent=m.length;drawChart();document.getElementById('savedAmount').textContent=euro(data.saved);document.getElementById('savingGoalLabel').textContent=euro(data.goal);document.getElementById('savingBar').style.width=(data.goal?Math.min(100,data.saved/data.goal*100):0)+'%';document.getElementById('savedInput').value=data.saved;document.getElementById('goalInput').value=data.goal;document.getElementById('account1').value=data.accounts[0];document.getElementById('account2').value=data.accounts[1];renderTx();updateAllocation();document.getElementById('monthlyHistory').textContent='Historique : '+[...new Set(data.tx.map(t=>monthKey(t.date)))].sort().reverse().map(k=>{let n=data.tx.filter(t=>monthKey(t.date)===k).reduce((a,t)=>a+t.amount,0);return k+' : '+euro(n)}).join(' · ')||'Tes dépenses mensuelles apparaîtront ici.'}
+function saveSavings(){data.saved=Number(document.getElementById('savedInput').value)||0;data.goal=Number(document.getElementById('goalInput').value)||0;persist();alert('Épargne mise à jour.')}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mon-budget-sauvegarde.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x||!Array.isArray(x.tx)||!x.budgets)throw 0;data={...data,...x};persist();alert('Sauvegarde importée.')}catch(err){alert('Fichier de sauvegarde invalide.')}};r.readAsText(f)}
+function resetData(){if(confirm('Effacer définitivement toutes les données de cette application sur cet appareil ?')){localStorage.removeItem(KEY);location.reload()}}
+load();renderBudgetFields();populateSelects();document.getElementById('txDate').value=new Date().toISOString().slice(0,10);render();
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
